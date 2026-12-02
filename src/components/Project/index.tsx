@@ -7,7 +7,7 @@ import type { DataProps, ProjectCompany } from '../../types';
 const PROJECT_COMPANIES: ProjectCompany[] = ['개인 프로젝트', '홈플러스', '아프리카TV'];
 
 function Project({ project }: Pick<DataProps, 'project'>) {
-  const [activeCompany, setActiveCompany] = useState<ProjectCompany>('홈플러스');
+  const [activeCompany, setActiveCompany] = useState<ProjectCompany>(PROJECT_COMPANIES[0]);
   const tabListId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const visibleProjects = project.filter(({ company }) => company === activeCompany).reverse();
