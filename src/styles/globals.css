@@ -555,6 +555,7 @@ a:focus-visible {
   padding: 1.35rem;
   color: inherit;
   text-align: left;
+  text-decoration: none;
   background: var(--white);
   border: 1px solid var(--gray-light);
   border-radius: 0.75rem;
