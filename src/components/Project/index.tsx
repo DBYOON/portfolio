@@ -10,7 +10,14 @@ function Project({ project }: Pick<DataProps, 'project'>) {
   const [activeCompany, setActiveCompany] = useState<ProjectCompany>(PROJECT_COMPANIES[0]);
   const tabListId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const visibleProjects = project.filter(({ company }) => company === activeCompany).reverse();
+  const visibleProjects = project
+    .filter(({ company }) => company === activeCompany)
+    .reverse()
+    .sort((a, b) =>
+      activeCompany === '홈플러스'
+        ? Number(a.name.includes('미작성')) - Number(b.name.includes('미작성'))
+        : 0,
+    );
 
   const selectTab = (index: number) => {
     setActiveCompany(PROJECT_COMPANIES[index]);
