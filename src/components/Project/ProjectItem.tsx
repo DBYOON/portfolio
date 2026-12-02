@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import Markdown from '../Markdown';
 import type { ProjectProps } from '../../types';
 
-function ProjectItem({ name, period, description, stack, links, id }: ProjectProps) {
+function ProjectItem({ name, period, description, stack, links, id, href }: ProjectProps) {
+  const periodText = period.filter(Boolean).join(' - ');
   const [isOpen, setIsOpen] = useState(false);
   const dialogId = useId();
   const dialogTitleId = `${dialogId}-title`;
@@ -61,6 +62,39 @@ function ProjectItem({ name, period, description, stack, links, id }: ProjectPro
     };
   }, [isOpen]);
 
+  const cardContent = (
+    <>
+      <span className="project-card-heading">
+        <span className="project-card-title">
+          {name}
+          {href && <span aria-hidden="true">↗</span>}
+        </span>
+        {periodText && <span className="project-card-period">{periodText}</span>}
+      </span>
+      <span className="project-card-description">{description}</span>
+      <span className="project-card-tags" aria-label="사용 기술">
+        {stack.map((item) => (
+          <span key={item}>{item}</span>
+        ))}
+      </span>
+    </>
+  );
+
+  if (href) {
+    const isExternal = /^https?:\/\//i.test(href);
+
+    return (
+      <a
+        className="project-card project-card-link"
+        href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+      >
+        {cardContent}
+      </a>
+    );
+  }
+
   return (
     <>
       <button
@@ -72,18 +106,7 @@ function ProjectItem({ name, period, description, stack, links, id }: ProjectPro
         aria-controls={dialogId}
         onClick={() => setIsOpen(true)}
       >
-        <span className="project-card-heading">
-          <span className="project-card-title">{name}</span>
-          <span className="project-card-period">
-            {period[0]} - {period[1]}
-          </span>
-        </span>
-        <span className="project-card-description">{description}</span>
-        <span className="project-card-tags" aria-label="사용 기술">
-          {stack.map((item) => (
-            <span key={item}>{item}</span>
-          ))}
-        </span>
+        {cardContent}
       </button>
 
       {isOpen &&
@@ -103,7 +126,7 @@ function ProjectItem({ name, period, description, stack, links, id }: ProjectPro
               role="dialog"
               aria-modal="true"
               aria-labelledby={dialogTitleId}
-              aria-describedby={dialogPeriodId}
+              aria-describedby={periodText ? dialogPeriodId : undefined}
               tabIndex={-1}
             >
               <header className="project-dialog-header">
@@ -114,9 +137,11 @@ function ProjectItem({ name, period, description, stack, links, id }: ProjectPro
                       <span className="project-dialog-status" aria-hidden="true" />
                     )}
                   </div>
-                  <p id={dialogPeriodId} className="project-dialog-period">
-                    {period[0]} - {period[1]}
-                  </p>
+                  {periodText && (
+                    <p id={dialogPeriodId} className="project-dialog-period">
+                      {periodText}
+                    </p>
+                  )}
 
                   {links && links.length > 0 && (
                     <div className="project-dialog-links" aria-label="프로젝트 링크">

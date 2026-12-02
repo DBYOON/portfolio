@@ -42,6 +42,7 @@ export interface ProjectProps {
   period: [string, string];
   stack: string[];
   links?: LinkProps[];
+  href?: string;
 }
 
 export interface ActivityProps {
