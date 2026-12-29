@@ -446,6 +446,22 @@
         "RAG"
       ],
       "href": "https://github.com/DBYOON/commerce-policy-rag"
+    },
+    {
+      "id": "ai-dev-platform",
+      "company": "개인 프로젝트",
+      "name": "AI 개발 작업 관리 플랫폼",
+      "description": "AI를 활용한 개발 작업을 한곳에서 관리하는 플랫폼",
+      "period": [
+        "",
+        ""
+      ],
+      "stack": [],
+      "cardTags": [
+        "AI Workflow",
+        "AI Agent"
+      ],
+      "href": "https://github.com/DBYOON/ai-dev-platform"
     }
   ],
   "activity": [

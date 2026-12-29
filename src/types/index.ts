@@ -41,6 +41,7 @@ export interface ProjectProps {
   description: string;
   period: [string, string];
   stack: string[];
+  cardTags?: string[];
   links?: LinkProps[];
   href?: string;
 }

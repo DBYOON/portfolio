@@ -3,7 +3,16 @@ import { createPortal } from 'react-dom';
 import Markdown from '../Markdown';
 import type { ProjectProps } from '../../types';
 
-function ProjectItem({ name, period, description, stack, links, id, href }: ProjectProps) {
+function ProjectItem({
+  name,
+  period,
+  description,
+  stack,
+  cardTags = stack,
+  links,
+  id,
+  href,
+}: ProjectProps) {
   const periodText = period.filter(Boolean).join(' - ');
   const [isOpen, setIsOpen] = useState(false);
   const dialogId = useId();
@@ -72,11 +81,13 @@ function ProjectItem({ name, period, description, stack, links, id, href }: Proj
         {periodText && <span className="project-card-period">{periodText}</span>}
       </span>
       <span className="project-card-description">{description}</span>
-      <span className="project-card-tags" aria-label="사용 기술">
-        {stack.map((item) => (
-          <span key={item}>{item}</span>
-        ))}
-      </span>
+      {cardTags.length > 0 && (
+        <span className="project-card-tags" aria-label="프로젝트 태그">
+          {cardTags.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </span>
+      )}
     </>
   );
 
@@ -193,10 +204,12 @@ function ProjectItem({ name, period, description, stack, links, id, href }: Proj
               <div className="project-dialog-content">
                 <Markdown src={`/markdown/project/${id}.md`} className="project-dialog-markdown" />
 
-                <section className="project-dialog-stack" aria-labelledby={`${dialogId}-stack`}>
-                  <h4 id={`${dialogId}-stack`}>Tech Stack</h4>
-                  <p>{stack.join(', ')}</p>
-                </section>
+                {stack.length > 0 && (
+                  <section className="project-dialog-stack" aria-labelledby={`${dialogId}-stack`}>
+                    <h4 id={`${dialogId}-stack`}>Tech Stack</h4>
+                    <p>{stack.join(', ')}</p>
+                  </section>
+                )}
               </div>
             </section>
           </div>,
