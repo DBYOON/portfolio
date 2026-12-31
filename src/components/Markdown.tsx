@@ -1,8 +1,20 @@
-import { useEffect, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
+import type ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 const markdownCache = new Map<string, string>();
+const HighlightedMarkdown = lazy(async () => {
+  const [{ default: Renderer }, { default: rehypeHighlight }] = await Promise.all([
+    import('react-markdown'),
+    import('rehype-highlight'),
+  ]);
+
+  return {
+    default: (props: ComponentProps<typeof ReactMarkdown>) => (
+      <Renderer {...props} rehypePlugins={[rehypeHighlight]} />
+    ),
+  };
+});
 
 function Markdown({ src, className = '' }: { src: string; className?: string }) {
   const [markdown, setMarkdown] = useState(() => markdownCache.get(src) ?? '');
@@ -54,31 +66,33 @@ function Markdown({ src, className = '' }: { src: string; className?: string }) 
 
   return (
     <div className={`markdown ${className}`.trim()}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          a({ href, children, title }) {
-            if (href && /\.mp4(?:$|[?#])/i.test(href)) {
-              const label = typeof children === 'string' ? children : (title ?? '프로젝트 영상');
+      <Suspense fallback={<div className="markdown-loading" aria-label="콘텐츠를 불러오는 중" />}>
+        <HighlightedMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            a({ href, children, title }) {
+              if (href && /\.mp4(?:$|[?#])/i.test(href)) {
+                const label = typeof children === 'string' ? children : (title ?? '프로젝트 영상');
+
+                return (
+                  <video className="markdown-video" controls preload="metadata" aria-label={label}>
+                    <source src={href} type="video/mp4" />
+                    브라우저에서 영상을 재생할 수 없습니다.
+                  </video>
+                );
+              }
 
               return (
-                <video className="markdown-video" controls preload="metadata" aria-label={label}>
-                  <source src={href} type="video/mp4" />
-                  브라우저에서 영상을 재생할 수 없습니다.
-                </video>
+                <a href={href} title={title}>
+                  {children}
+                </a>
               );
-            }
-
-            return (
-              <a href={href} title={title}>
-                {children}
-              </a>
-            );
-          },
-        }}
-      >
-        {markdown}
-      </ReactMarkdown>
+            },
+          }}
+        >
+          {markdown}
+        </HighlightedMarkdown>
+      </Suspense>
     </div>
   );
 }
